@@ -1,0 +1,28 @@
+name: CI & Trivy Security Pipeline
+
+on: [push, pull_request]
+
+jobs:
+  build-and-test:
+    name: Build & Test Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and Start Containers
+        run: docker compose up -d --build
+
+      - name: Check Running Containers
+        run: docker compose ps
+
+  trivy-security-scan:
+    name: Trivy Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasec/trivy-action@master
+        with:
+          scan-type: 'fs'
+          severity: 'CRITICAL,HIGH'
